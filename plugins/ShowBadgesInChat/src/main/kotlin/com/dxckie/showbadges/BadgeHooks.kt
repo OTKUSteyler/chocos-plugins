@@ -134,8 +134,10 @@ internal class BadgeHooks(private val dexFinder: DexFinder) {
             val parent = child.parent as? ViewGroup ?: return null
             for (i in parent.indexOfChild(child) + 1 until parent.childCount) {
                 val sibling = parent.getChildAt(i)
-                if (sibling.visibility == View.VISIBLE && sibling.alpha > 0f && sibling is ViewGroup && sibling.childCount > 0 &&
-                    sibling.width >= root.width * 0.9 && sibling.height >= root.height * 0.4
+                // Rows are never the cover, and a tall message is not a full screen
+                if (sibling.javaClass != view.javaClass && sibling.visibility == View.VISIBLE && sibling.alpha > 0f &&
+                    sibling is ViewGroup && sibling.childCount > 0 &&
+                    sibling.width >= root.width * 0.9 && sibling.height >= root.height * 0.9
                 ) return "a full-screen view is open over the chat"
             }
             child = parent

@@ -340,9 +340,8 @@ export default plugin<{ jsonStorage: Settings }>({
 									putBadges({ [message.id]: uris })
 								}
 							}
+							// Not the message a reply points to, its preview stays plain
 							patch(message)
-							const reply = message.referencedMessage?.message
-							if (reply) patch(reply)
 						} catch (e) {
 							plugin.reportError(
 								`Failed to add badges: ${getErrorStack(e)}`,
