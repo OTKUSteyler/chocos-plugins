@@ -4,8 +4,6 @@
     "name": "NoTypingAnimation",
     "description": "Disables the CPU-intensive typing dots animation. A plugin port from Vencord.",
     "author": "AutumnVN, btmc727",
-
-   
     "version": "1.3.0",
     "dependencies": {
         "valenced.api": {
