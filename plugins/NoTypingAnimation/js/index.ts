@@ -14,7 +14,13 @@ export default plugin<{ jsonStorage: Settings }>({
 	jsonStorage: { load: true, default: DefaultSettings },
 	SettingsComponent,
 
-	start({ cleanup, jsonStorage }) {
+	start({ cleanup, jsonStorage, plugin }) {
+		// Rendered components are cached, so a late start needs a reload to patch them.
+		if (plugin.startedLate) {
+			plugin.requireReload()
+			return
+		}
+
 		const only = () => jsonStorage.cache?.disableNitroIndicatorOnly
 
 		cleanup(
@@ -42,5 +48,8 @@ export default plugin<{ jsonStorage: Settings }>({
 				{ max: 1 },
 			),
 		)
+	},
+	stop({ plugin }) {
+		plugin.requireReload()
 	},
 })
