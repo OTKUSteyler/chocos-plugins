@@ -45,12 +45,18 @@ function findText(node: ReactNode): ReactElement<any> | undefined {
 
 // The custom indicator renders <Glyph/> + <Text>, so keep the Text and put the plain "is typing..." back.
 function toNormal(tree: ReactNode, { username }: CustomIndicatorProps) {
+	const content = `${username} is typing...`
 	const text = findText(tree)
-	if (!text) return tree
 	return (
 		<View style={{ flexDirection: 'row', alignItems: 'center' }}>
 			<Dots />
-			{cloneElement(text, undefined, `${username} is typing...`)}
+			{text ? (
+				cloneElement(text, undefined, content)
+			) : (
+				<Design.Text variant="text-sm/medium" color="text-muted">
+					{content}
+				</Design.Text>
+			)}
 		</View>
 	)
 }
