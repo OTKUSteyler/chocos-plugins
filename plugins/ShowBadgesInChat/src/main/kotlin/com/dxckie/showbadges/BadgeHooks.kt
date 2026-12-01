@@ -437,13 +437,9 @@ internal class BadgeHooks(private val dexFinder: DexFinder) {
     }
 
     // Survives restarts, so badges show right when Discord opens instead of after downloading
+    // Android points the temp folder at the app's cache, and it needs no hidden APIs
     private val cacheDir: java.io.File? by lazy {
-        try {
-            val app = Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null) as android.app.Application
-            java.io.File(app.cacheDir, "show-badges").apply { mkdirs() }
-        } catch (_: Throwable) {
-            null
-        }
+        System.getProperty("java.io.tmpdir")?.let { java.io.File(it, "show-badges").apply { mkdirs() } }?.takeIf { it.isDirectory }
     }
 
     private fun cacheFile(url: String) = cacheDir?.let {
