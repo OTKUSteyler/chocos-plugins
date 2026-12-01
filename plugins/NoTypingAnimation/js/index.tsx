@@ -1,7 +1,7 @@
 import { Design } from '@valenced/discord/design'
 import { getModules, lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
+import { after, instead } from '@valenced/patcher'
 import { cloneElement, isValidElement } from 'react'
 import { View } from 'react-native'
 import SettingsComponent from './settings'
@@ -96,6 +96,14 @@ export default plugin<{ jsonStorage: Settings }>({
 		const getSettings = () => jsonStorage.cache
 
 		cleanup(
+			getModules(withProps('getTypingUsers'), TypingStore => {
+				cleanup(
+					// Switch off: typing hidden like before. Switch on: normal indicator shows.
+					instead(TypingStore as any, 'getTypingUsers', (args: any[], original: (...a: any[]) => any) =>
+						getSettings()?.disableNitroIndicatorOnly ? original(...args) : {},
+					),
+				)
+			}),
 			// modules/chat/native/TypingIndicator.tsx
 			getModules(
 				withProps<{ default: { type: FC<any> }; useTypingUserIdsForDisplay: unknown }>('useTypingUserIdsForDisplay'),
