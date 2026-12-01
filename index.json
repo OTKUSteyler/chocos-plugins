@@ -8,7 +8,7 @@
       "description": "Disables the CPU-intensive typing dots animation. A plugin port from Vencord.",
       "author": "AutumnVN, btmc727",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
@@ -28,6 +28,19 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.autumnvn.notypinganimation@1.0.1.zip",
           "sha256": "bed94c82443d5cb0f64e9c8eaf5261ce583340d28115b02c52eeb523cd89fcab",
           "size": 648,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.autumnvn.notypinganimation@1.1.0.zip",
+          "sha256": "ebb8684cba766ab885b5064143d395db867912e48b5e1bc50ec854247c2787ec",
+          "size": 1656,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
