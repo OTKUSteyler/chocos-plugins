@@ -32,7 +32,7 @@ export const PLUGINS_USING_LIB = [
 	{
 		name: 'NoTypingAnimation',
 		description: 'Disables the CPU-intensive typing dots animation.',
-		version: '1.1.1',
+		version: '1.3.0',
 		url: `${REPO}/NoTypingAnimation`,
 	},
 	{
