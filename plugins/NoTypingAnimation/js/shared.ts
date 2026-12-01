@@ -1,5 +1,5 @@
 export interface Settings {
-	/** Swap the Nitro custom typing indicator for the normal one, and leave normal typing visible. */
+	/** Swap the Nitro custom typing indicator for the normal one. */
 	disableNitroIndicatorOnly: boolean
 }
 

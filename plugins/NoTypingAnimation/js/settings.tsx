@@ -19,7 +19,7 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 					<TableRowGroup title="Typing indicator">
 						<TableSwitchRow
 							label="Disable Nitro Custom Typing Indicator Only"
-							subLabel="Show the normal typing indicator instead of the Nitro custom one. Normal typing is no longer hidden. Reload the app after changing."
+							subLabel="Show the normal typing indicator instead of the Nitro custom one. Reload the app after changing."
 							value={disableNitroIndicatorOnly}
 							onValueChange={value => void storage.set({ disableNitroIndicatorOnly: value })}
 						/>
