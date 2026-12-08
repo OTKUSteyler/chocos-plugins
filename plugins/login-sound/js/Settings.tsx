@@ -1,5 +1,6 @@
 import { Design } from '@valenced/discord/design'
 import { ScrollView } from 'react-native'
+import { pickSound } from './pick'
 import { getSettingsStorage } from './storage'
 
 export default function Settings() {
@@ -15,6 +16,14 @@ export default function Settings() {
 				value={settings?.customUrl ?? ''}
 				onChange={(value: string) => {
 					storage.set({ customUrl: value })
+				}}
+			/>
+			<Design.TableRow
+				label="Upload from device"
+				subLabel="Uploads an audio file to catbox.moe. Anyone with the link can play it."
+				onPress={async () => {
+					const url = await pickSound()
+					if (url) storage.set({ customUrl: url })
 				}}
 			/>
 		</ScrollView>
