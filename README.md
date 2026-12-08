@@ -1,5 +1,9 @@
 # chocos'valenced Plugins. 
 
+
+![:name](https://count.getloli.com/@chocos-plugins?theme=original-new&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto)
+
+
 This repository is a starter monorepo for external Valenced plugins. Each plugin becomes one ZIP
 file. One repository can hold any number of plugins under `plugins/`, and theme plugins under `themes/`.
 
