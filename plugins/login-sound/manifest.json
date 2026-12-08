@@ -5,7 +5,7 @@
   "description": "ディスコード!",
   "author": "Rico040",
   "contributors": ["OTKUSteyler aka btmc727 (Valenced port)"],
-  "version": "1.0.1",
+  "version": "1.1.0",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
     "discord": { "version": "*" }
