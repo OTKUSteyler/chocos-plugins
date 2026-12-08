@@ -564,7 +564,7 @@
         "OTKUSteyler aka btmc727 (Valenced port)"
       ],
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.2.0"
       },
       "versions": {
         "1.0.0": {
@@ -584,6 +584,19 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.loginsound@1.0.1.zip",
           "sha256": "7a94ab359aac775ba526045a3054fd9fc82c0a6c30dde0ccc191c1d3fd432afd",
           "size": 1167,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.2.0": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.loginsound@1.2.0.zip",
+          "sha256": "73abcff896aa46bb672fa71c5c4e4122a09cf7c7056f1cf99b896dc0319983a0",
+          "size": 2255,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
