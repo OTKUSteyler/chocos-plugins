@@ -107,7 +107,8 @@ export default plugin({
 			const map = stickers?.getAllGuildStickers?.()
 			if (!map) return []
 			const nitro = hasNitro()
-			return [...map]
+			// Normally a Map, but some builds hand back a plain object.
+			return (map instanceof Map ? [...map] : Object.entries(map))
 				.filter(([id]) => nitro || id === guildId)
 				.flatMap(([, list]) => list)
 				.filter(s => s?.id && s.available !== false)
@@ -294,7 +295,7 @@ export default plugin({
 								return await roulette(kind, ctx?.channel?.id, ctx?.channel?.guild_id)
 							} catch (error) {
 								console.error('[stickerroulette] Command failed:', error)
-								return notify('❌ Sticker Roulette failed.')
+								return notify(`❌ Sticker Roulette failed: ${(error as Error)?.message ?? error}`)
 							}
 						},
 					}),
