@@ -1,6 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
+import { showToast } from '../../../shared/toast'
 
 const CHAT = 1
 const BUILT_IN_TEXT = 1
@@ -23,7 +24,7 @@ interface Command {
 	options: unknown[]
 	execute(
 		args: { name: string; value?: unknown }[],
-		ctx: { channel?: { id?: string } },
+		ctx: { channel?: { id?: string; guild_id?: string } },
 	): unknown
 	applicationId?: string
 	inputType?: number
@@ -50,6 +51,7 @@ interface Emoji {
 	name: string
 	animated?: boolean
 	available?: boolean
+	roles?: string[]
 }
 
 interface EmojiStore {
@@ -74,6 +76,10 @@ interface ProtoStore {
 	settings?: { frecency?: FrecencyStore }
 }
 
+interface UserStore {
+	getCurrentUser(): { premiumType?: number | null } | undefined
+}
+
 interface MessageActions {
 	sendStickers(channelId: string, stickerIds: string[], ...rest: unknown[]): unknown
 }
@@ -87,20 +93,33 @@ export default plugin({
 		let stickers: StickersStore | undefined
 		let emojis: EmojiStore | undefined
 		let messages: MessageActions | undefined
+		let users: UserStore | undefined
 		let frecency: FrecencyModule | undefined
 		let protoStore: ProtoStore | undefined
 
-		function allStickers(): Sticker[] {
+		// Errors go to a toast, not into the reply: a command's reply is posted to the channel for everyone.
+		const notify = (text: string) => showToast(text, 'StickerRoulette')
+
+		// Without Nitro only this server's stickers and still emojis work; with it, every server's.
+		const hasNitro = () => Number(users?.getCurrentUser?.()?.premiumType) > 0
+
+		function allStickers(guildId?: string): Sticker[] {
 			const map = stickers?.getAllGuildStickers?.()
 			if (!map) return []
-			return [...map.values()].flat().filter(s => s?.id && s.available !== false)
+			const nitro = hasNitro()
+			return [...map]
+				.filter(([id]) => nitro || id === guildId)
+				.flatMap(([, list]) => list)
+				.filter(s => s?.id && s.available !== false)
 		}
 
-		function allEmojis(): Emoji[] {
+		function allEmojis(guildId?: string): Emoji[] {
 			const guilds = emojis?.getGuilds?.() ?? {}
-			return Object.values(guilds)
-				.flatMap(g => g?.emojis ?? [])
-				.filter(e => e?.id && e.available !== false)
+			const nitro = hasNitro()
+			return Object.entries(guilds)
+				.filter(([id]) => nitro || id === guildId)
+				.flatMap(([, g]) => g?.emojis ?? [])
+				.filter(e => e?.id && e.available !== false && !e.roles?.length && (nitro || !e.animated))
 		}
 
 		async function favoriteEmojis(): Promise<string[]> {
@@ -119,28 +138,28 @@ export default plugin({
 		}
 
 		// Turns a stored favorite into something sendable.
-		function renderFavorite(entry: string): string {
-			const custom = allEmojis().find(e => e.id === entry || e.name === entry)
+		function renderFavorite(entry: string, guildId?: string): string {
+			const custom = allEmojis(guildId).find(e => e.id === entry || e.name === entry)
 			if (custom) return `<${custom.animated ? 'a' : ''}:${custom.name}:${custom.id}>`
 			return entry // unicode emoji
 		}
 
-		async function roulette(kind: Kind, channelId?: string): Promise<unknown> {
+		async function roulette(kind: Kind, channelId?: string, guildId?: string): Promise<unknown> {
 			if (kind === 'favorite') {
 				const favorites = await favoriteEmojis()
-				if (favorites.length === 0) return { content: NO_FAVORITES }
-				return { content: renderFavorite(pick(favorites)) }
+				if (favorites.length === 0) return notify(NO_FAVORITES)
+				return { content: renderFavorite(pick(favorites), guildId) }
 			}
 
 			const pool: ({ t: 'sticker'; v: Sticker } | { t: 'emoji'; v: Emoji })[] = []
 
 			if (kind !== 'emoji') {
-				for (const v of allStickers()) pool.push({ t: 'sticker', v })
+				for (const v of allStickers(guildId)) pool.push({ t: 'sticker', v })
 			}
 			if (kind !== 'sticker') {
-				for (const v of allEmojis()) pool.push({ t: 'emoji', v })
+				for (const v of allEmojis(guildId)) pool.push({ t: 'emoji', v })
 			}
-			if (pool.length === 0) return { content: NOTHING_FOUND }
+			if (pool.length === 0) return notify(NOTHING_FOUND)
 
 			const choice = pick(pool)
 
@@ -151,7 +170,7 @@ export default plugin({
 
 			// Stickers are not plain message content, so send them directly.
 			if (!channelId || !messages?.sendStickers) {
-				return { content: '❌ Sticker Roulette could not send a sticker here.' }
+				return notify('❌ Sticker Roulette could not send a sticker here.')
 			}
 			await messages.sendStickers(channelId, [choice.v.id])
 			return undefined
@@ -235,6 +254,9 @@ export default plugin({
 					protoStore = mod
 				},
 			),
+			getModules(withProps<UserStore>('getCurrentUser', 'getUser'), mod => {
+				users = mod
+			}),
 			getModules(withProps<MessageActions>('sendStickers'), mod => {
 				messages = mod
 			}),
@@ -269,10 +291,10 @@ export default plugin({
 									raw === 'sticker' || raw === 'emoji' || raw === 'favorite'
 										? raw
 										: 'any'
-								return await roulette(kind, ctx?.channel?.id)
+								return await roulette(kind, ctx?.channel?.id, ctx?.channel?.guild_id)
 							} catch (error) {
 								console.error('[stickerroulette] Command failed:', error)
-								return { content: '❌ Sticker Roulette failed.' }
+								return notify('❌ Sticker Roulette failed.')
 							}
 						},
 					}),
@@ -284,6 +306,7 @@ export default plugin({
 				stickers = undefined
 				emojis = undefined
 				messages = undefined
+				users = undefined
 				frecency = undefined
 				protoStore = undefined
 			},
