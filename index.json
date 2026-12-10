@@ -778,6 +778,29 @@
         }
       }
     },
+    "com.otkusteyler.stickerroulette": {
+      "name": "Sticker Roulette",
+      "description": "Sends a random sticker or emoji, or one of your favorite emojis.",
+      "author": "OTKUSteyler aka btmc727",
+      "channels": {
+        "latest": "1.0.1"
+      },
+      "versions": {
+        "1.0.1": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.stickerroulette@1.0.1.zip",
+          "sha256": "ea41cafd5b91776791066cbdfc154f76f21b155a91a24bd2043e3445b91aca86",
+          "size": 2660,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "com.valenced.nitro-profiles": {
       "name": "Nitro-Profiles",
       "description": "Displays custom Discord profile banners from UserBG and custom avatars from UserPFP.",
