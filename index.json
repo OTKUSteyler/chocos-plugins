@@ -783,12 +783,25 @@
       "description": "Sends a random sticker or emoji, or one of your favorite emojis.",
       "author": "OTKUSteyler aka btmc727",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.1": {
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.stickerroulette@1.0.1.zip",
           "sha256": "ea41cafd5b91776791066cbdfc154f76f21b155a91a24bd2043e3445b91aca86",
+          "size": 2660,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.stickerroulette@1.0.2.zip",
+          "sha256": "17ce94b2b90f7f9a54f3cf2a811e917cabaa2f1d82af7c84d774da795ee1ef9a",
           "size": 2660,
           "dependencies": {
             "valenced.api": {
