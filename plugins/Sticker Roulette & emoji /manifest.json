@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "com.otkusteyler.stickerroulette",
+  "name": "Sticker Roulette",
+  "description": "Sends a random sticker or emoji, or one of your favorite emojis.",
+  "author": "OTKUSteyler aka btmc727",
+  "version": "1.0.0",
+  "dependencies": {
+    "com.otkusteyler.lib": {
+      "version": ">=1.0.0 <2"
+    },
+    "valenced.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
