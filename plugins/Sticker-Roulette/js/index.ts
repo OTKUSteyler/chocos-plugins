@@ -81,7 +81,14 @@ interface UserStore {
 }
 
 interface MessageActions {
-	sendStickers(channelId: string, stickerIds: string[], ...rest: unknown[]): unknown
+	sendMessage(channelId: string, message: object, waitForChannel?: unknown, options?: object): unknown
+	getSendMessageOptions?(options: object): object
+}
+
+/** Discord rejects a nonce it cannot parse as a snowflake. */
+function fakeSnowflake(): string {
+	const timestamp = BigInt(Date.now() - 1420070400000) << 22n
+	return (timestamp | BigInt(Math.floor(Math.random() * 4194304))).toString()
 }
 
 let commands: Command[] = []
@@ -188,15 +195,23 @@ export default plugin({
 			}
 
 			// Stickers are not plain message content, so send them directly.
-			if (!channelId || !messages?.sendStickers) {
+			if (!channelId || !messages?.sendMessage) {
 				return notify('❌ Sticker Roulette could not send a sticker here.')
 			}
+			// Like Discord's own send path: it needs the send options and a nonce, or it throws
+			// "Cannot read property 'apply' of undefined".
 			try {
-				await messages.sendStickers(channelId, [choice.v.id])
+				const options: Record<string, unknown> = { ...messages.getSendMessageOptions?.({}) }
+				options.nonce ??= fakeSnowflake()
+				options.stickerIds = [choice.v.id]
+				await messages.sendMessage(
+					channelId,
+					{ content: '', tts: false, invalidEmojis: [], validNonShortcutEmojis: [] },
+					undefined,
+					options,
+				)
 			} catch (error) {
-				// Discord throws "Cannot read property 'apply' of undefined" from inside sendStickers
-				// after the sticker is already sent, so a toast here would be a false alarm.
-				console.warn('[stickerroulette] sendStickers threw after sending:', error)
+				return notify(`❌ Could not send the sticker: ${(error as Error)?.message ?? error}`)
 			}
 			return undefined
 		}
@@ -282,7 +297,7 @@ export default plugin({
 			getModules(withProps<UserStore>('getCurrentUser', 'getUser'), mod => {
 				users = mod
 			}),
-			getModules(withProps<MessageActions>('sendStickers'), mod => {
+			getModules(withProps<MessageActions>('receiveMessage', 'sendMessage'), mod => {
 				messages = mod
 			}),
 			getModules(withProps<CommandsModule>('getBuiltInCommands'), module => {
