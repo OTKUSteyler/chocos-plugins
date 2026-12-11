@@ -194,7 +194,9 @@ export default plugin({
 			try {
 				await messages.sendStickers(channelId, [choice.v.id])
 			} catch (error) {
-				return notify(`❌ Could not send the sticker: ${(error as Error)?.message ?? error}`)
+				// Discord throws "Cannot read property 'apply' of undefined" from inside sendStickers
+				// after the sticker is already sent, so a toast here would be a false alarm.
+				console.warn('[stickerroulette] sendStickers threw after sending:', error)
 			}
 			return undefined
 		}
