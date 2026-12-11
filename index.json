@@ -781,9 +781,9 @@
     "com.otkusteyler.stickerroulette": {
       "name": "Sticker Roulette",
       "description": "Sends a random sticker or emoji, or one of your favorite emojis.",
-      "author": "OTKUSteyler aka btmc727",
+      "author": "OTKUSteyler aka btmc727 <554071670143451176>",
       "channels": {
-        "latest": "1.0.6"
+        "latest": "1.0.7"
       },
       "versions": {
         "1.0.1": {
@@ -829,6 +829,19 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.stickerroulette@1.0.6.zip",
           "sha256": "1d4b9b2b690cd31e3888a072cbd5332aa72b0fdb5eeb231bf74da0ddb1c0d003",
           "size": 2981,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.7": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.stickerroulette@1.0.7.zip",
+          "sha256": "be534e312f4b7afb706ef4863dc175503bfb8eb1da9a61d380ff4f1652179a04",
+          "size": 2999,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
