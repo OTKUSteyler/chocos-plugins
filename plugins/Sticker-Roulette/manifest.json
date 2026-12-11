@@ -3,8 +3,8 @@
   "id": "com.otkusteyler.stickerroulette",
   "name": "Sticker Roulette",
   "description": "Sends a random sticker or emoji, or one of your favorite emojis.",
-  "author": "OTKUSteyler aka btmc727",
-  "version": "1.0.6",
+  "author": "OTKUSteyler aka btmc727 <554071670143451176>",
+  "version": "1.0.7",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
