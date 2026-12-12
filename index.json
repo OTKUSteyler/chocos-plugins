@@ -78,6 +78,32 @@
         }
       }
     },
+    "com.example.untitled-theme-theme": {
+      "name": "Simpel-Femme-Theme",
+      "description": "A colour theme for Valenced.",
+      "author": "btmc727 <554071670143451176>",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.example.untitled-theme-theme@1.0.0.zip",
+          "sha256": "c50f2089c7f91ffd6926d54553b07d39dcff00c58dae90d2c693f3ca4acc8bb0",
+          "size": 1278,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "com.otkusteyler.capri-pet": {
       "name": "Capri-Pet",
       "description": "Capri from Cyberpunk: Edgerunners 2 as a pixel pet that lives on top of Discord. Tap, pet, feed, shake and throw her.",
