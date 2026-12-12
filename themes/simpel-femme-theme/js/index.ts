@@ -8,7 +8,7 @@
 
 import type { ThemeColors } from '@valenced/themes-api/types'
 
-// @studio-appearance {"background":{"path":"assets/background.jpg","opacity":1,"blur":1,"dimming":0.7}}
+// @studio-appearance {"background":{"path":"assets/Background.jpg","opacity":1,"blur":1,"dimming":0.7}}
 
 
 const colors: ThemeColors = {
