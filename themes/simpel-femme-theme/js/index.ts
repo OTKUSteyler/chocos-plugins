@@ -110,7 +110,7 @@ export default plugin({
 			name: 'Simple Femme-Theme',
 			description: '',
 			getColors: () => colors,
-			background: {"path":"assets/background.jpg","opacity":1,"blur":1,"dimming":0.7},
+			background: {"path":"assets/Background.jpg","opacity":1,"blur":1,"dimming":0.7},
 		})
 	},
 })
