@@ -8,13 +8,29 @@
       "description": "A colour theme for Valenced.",
       "author": "btmc727 <554071670143451176>",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.Simpel-Femme-Theme@1.0.0.zip",
           "sha256": "1b3fd8643e47944f4c48fc42c599ed4560d485c4d51f17a37cb981408ee3cd3d",
           "size": 89383,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.api.themes": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.Simpel-Femme-Theme@1.0.1.zip",
+          "sha256": "0090be4760c2285f9d92bd3b14d777544da7913d36507b774ad706125df2007c",
+          "size": 89382,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
