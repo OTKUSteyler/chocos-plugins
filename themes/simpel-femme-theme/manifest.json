@@ -1,0 +1,22 @@
+{
+	"format": 1,
+	"id": "com.Simpel-Femme-Theme",
+	"name": "Simpel-Femme-Theme",
+	"description": "A colour theme for Valenced.",
+	"author": "btmc727 <554071670143451176>",
+	"version": "1.0.1",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": "*"
+		},
+		"valenced.api.themes": {
+			"version": "*"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
