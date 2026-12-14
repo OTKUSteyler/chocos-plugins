@@ -97,6 +97,11 @@ interface MessageActions {
 	getSendMessageOptions?(options: object): object
 }
 
+/** Discord rejects with plain objects as well as Errors. */
+function reason(error: any): string {
+	return error?.body?.message ?? error?.message ?? (typeof error === 'string' ? error : JSON.stringify(error))
+}
+
 /** Discord rejects a nonce it cannot parse as a snowflake. */
 function fakeSnowflake(): string {
 	const timestamp = BigInt(Date.now() - 1420070400000) << 22n
@@ -130,7 +135,7 @@ export default plugin({
 			try {
 				return run()
 			} catch (error) {
-				problems.add(`${label}: ${(error as Error)?.message ?? error}`)
+				problems.add(`${label}: ${reason(error)}`)
 				return fallback
 			}
 		}
@@ -209,7 +214,7 @@ export default plugin({
 				const result: any = await roulette(kind, channelId, channelStore?.getChannel?.(channelId)?.guild_id)
 				if (result?.content) await send(channelId, result.content)
 			} catch (error) {
-				notify(`❌ Sticker Roulette failed: ${(error as Error)?.message ?? error}`)
+				notify(`❌ Sticker Roulette failed: ${reason(error)}`)
 			}
 		}
 
@@ -284,9 +289,13 @@ export default plugin({
 				return notify('❌ Sticker Roulette could not send a sticker here.')
 			}
 			try {
-				await send(channelId, '', { stickerIds: [choice.v.id] })
+				// Without Nitro Discord refuses another server's sticker, so share its image link instead.
+				const usable = hasNitro() || allStickers(guildId).some(s => s.id === choice.v.id)
+				await (usable
+					? send(channelId, '', { stickerIds: [choice.v.id] })
+					: send(channelId, `https://media.discordapp.net/stickers/${choice.v.id}.png?size=160`))
 			} catch (error) {
-				return notify(`❌ Could not send the sticker: ${(error as Error)?.message ?? error}`)
+				return notify(`❌ Could not send the sticker: ${reason(error)}`)
 			}
 			return undefined
 		}
@@ -417,7 +426,7 @@ export default plugin({
 								return await roulette(kind, ctx?.channel?.id, ctx?.channel?.guild_id)
 							} catch (error) {
 								console.error('[stickerroulette] Command failed:', error)
-								return notify(`❌ Sticker Roulette failed: ${(error as Error)?.message ?? error}`)
+								return notify(`❌ Sticker Roulette failed: ${reason(error)}`)
 							}
 						},
 					}),
