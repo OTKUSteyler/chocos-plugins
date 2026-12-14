@@ -129,19 +129,7 @@ export default plugin({
 		const notify = (text: string) => showToast(text, 'StickerRoulette')
 
 		// Without Nitro only this server's stickers and still emojis work; with it, every server's.
-		// One broken Discord module must not take the whole command down: report it and carry on without it.
-		const problems = new Set<string>()
-		const safe = <T>(label: string, fallback: T, run: () => T): T => {
-			try {
-				return run()
-			} catch (error) {
-				problems.add(`${label}: ${reason(error)}`)
-				return fallback
-			}
-		}
-
-		const hasNitro = () =>
-			safe('nitro', false, () => Number(users?.getCurrentUser?.()?.premiumType) > 0)
+		const hasNitro = () => Number(users?.getCurrentUser?.()?.premiumType) > 0
 
 		function allStickers(guildId?: string): Sticker[] {
 			const map = stickers?.getAllGuildStickers?.()
@@ -167,17 +155,12 @@ export default plugin({
 			const creators = frecency?.FrecencyUserSettingsActionCreators
 			try {
 				await creators?.loadIfNecessary?.()
-			} catch (error) {
-				console.error('[stickerroulette] Failed to load favorite emojis:', error)
-			}
+			} catch {}
 
-			return safe<FrecencyStore | undefined>(
-				'favorites',
-				undefined,
-				() =>
-					creators?.getCurrentValue?.() ??
-					protoStore?.frecencyWithoutFetchingLatest ??
-					protoStore?.settings?.frecency,
+			return (
+				creators?.getCurrentValue?.() ??
+				protoStore?.frecencyWithoutFetchingLatest ??
+				protoStore?.settings?.frecency
 			)
 		}
 
@@ -187,7 +170,7 @@ export default plugin({
 
 		// Turns a stored favorite into something sendable.
 		function renderFavorite(entry: string, guildId?: string): string {
-			const custom = safe('emojis', [] as Emoji[], () => allEmojis(guildId)).find(e => e.id === entry || e.name === entry)
+			const custom = allEmojis(guildId).find(e => e.id === entry || e.name === entry)
 			if (custom) return `<${custom.animated ? 'a' : ''}:${custom.name}:${custom.id}>`
 			return entry // unicode emoji
 		}
@@ -223,7 +206,7 @@ export default plugin({
 		const isEmojiButton = (props: any) =>
 			typeof props?.onPress === 'function' &&
 			!props.onLongPress &&
-			/emoji|expression/i.test(`${props.accessibilityLabel ?? ''} ${props.testID ?? ''} ${props.nativeID ?? ''}`)
+			[props.accessibilityLabel, props.testID].some(v => typeof v === 'string' && /emoji|expression/i.test(v))
 
 		const addLongPress = (args: any[]) => {
 			const [type, props, ...rest] = args
@@ -250,8 +233,6 @@ export default plugin({
 		}
 
 		async function roulette(kind: Kind, channelId?: string, guildId?: string): Promise<unknown> {
-			problems.clear()
-
 			if (kind === 'favorite') {
 				const favorites = await favoriteEmojis()
 				if (favorites.length === 0) return notify(NO_FAVORITES)
@@ -269,12 +250,12 @@ export default plugin({
 				const pool: Choice[] = []
 
 				if (kind !== 'emoji') {
-					for (const v of safe('stickers', [] as Sticker[], () => allStickers(guildId))) pool.push({ t: 'sticker', v })
+					for (const v of allStickers(guildId)) pool.push({ t: 'sticker', v })
 				}
 				if (kind !== 'sticker') {
-					for (const v of safe('emojis', [] as Emoji[], () => allEmojis(guildId))) pool.push({ t: 'emoji', v })
+					for (const v of allEmojis(guildId)) pool.push({ t: 'emoji', v })
 				}
-				if (pool.length === 0) return notify(problems.size ? `❌ ${[...problems].join('; ')}` : NOTHING_FOUND)
+				if (pool.length === 0) return notify(NOTHING_FOUND)
 
 				choice = pick(pool)
 			}
@@ -425,7 +406,6 @@ export default plugin({
 										: 'any'
 								return await roulette(kind, ctx?.channel?.id, ctx?.channel?.guild_id)
 							} catch (error) {
-								console.error('[stickerroulette] Command failed:', error)
 								return notify(`❌ Sticker Roulette failed: ${reason(error)}`)
 							}
 						},
