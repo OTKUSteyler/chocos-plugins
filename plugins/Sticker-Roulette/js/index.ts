@@ -3,6 +3,8 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { before, instead } from '@valenced/patcher'
 import * as React from 'react'
 import { showToast } from '../../../shared/toast'
+import Settings from './Settings'
+import { type Kind, getSettingsStorage } from './storage'
 
 const CHAT = 1
 const BUILT_IN_TEXT = 1
@@ -11,8 +13,6 @@ const NO_FAVORITES =
 	"❌ You don't have any favorite emojis! Favorite some in Discord's emoji picker first."
 const NOTHING_FOUND =
 	"❌ Couldn't find any stickers or emojis you can use. Join a server that has some first!"
-
-type Kind = 'any' | 'sticker' | 'emoji' | 'favorite'
 
 interface Command {
 	id?: string
@@ -105,6 +105,8 @@ let commands: Command[] = []
 const pick = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)]!
 
 export default plugin({
+	SettingsComponent: Settings,
+
 	start({ cleanup }) {
 		let stickers: StickersStore | undefined
 		let emojis: EmojiStore | undefined
@@ -197,7 +199,8 @@ export default plugin({
 			try {
 				const channelId = selected?.getChannelId?.()
 				if (!channelId) return
-				const result: any = await roulette('any', channelId, channelStore?.getChannel?.(channelId)?.guild_id)
+				const kind = (await getSettingsStorage().get()).holdKind ?? 'any'
+				const result: any = await roulette(kind, channelId, channelStore?.getChannel?.(channelId)?.guild_id)
 				if (result?.content) await send(channelId, result.content)
 			} catch (error) {
 				notify(`❌ Sticker Roulette failed: ${(error as Error)?.message ?? error}`)
