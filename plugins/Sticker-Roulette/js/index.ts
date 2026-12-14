@@ -1,6 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { before, instead } from '@valenced/patcher'
+import * as React from 'react'
 import { showToast } from '../../../shared/toast'
 
 const CHAT = 1
@@ -80,6 +81,14 @@ interface UserStore {
 	getCurrentUser(): { premiumType?: number | null } | undefined
 }
 
+interface ChannelIds {
+	getChannelId(): string | undefined
+}
+
+interface ChannelStore {
+	getChannel(id: string): { guild_id?: string } | undefined
+}
+
 interface MessageActions {
 	sendMessage(channelId: string, message: object, waitForChannel?: unknown, options?: object): unknown
 	getSendMessageOptions?(options: object): object
@@ -101,6 +110,8 @@ export default plugin({
 		let emojis: EmojiStore | undefined
 		let messages: MessageActions | undefined
 		let users: UserStore | undefined
+		let selected: ChannelIds | undefined
+		let channelStore: ChannelStore | undefined
 		let frecency: FrecencyModule | undefined
 		let protoStore: ProtoStore | undefined
 
@@ -168,6 +179,62 @@ export default plugin({
 			return entry // unicode emoji
 		}
 
+		// Like Discord's own send path: it needs the send options and a nonce, or it throws
+		// "Cannot read property 'apply' of undefined".
+		function send(channelId: string, content: string, extra: object = {}) {
+			const options: Record<string, unknown> = { ...messages?.getSendMessageOptions?.({}) }
+			options.nonce ??= fakeSnowflake()
+			return messages?.sendMessage(
+				channelId,
+				{ content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] },
+				undefined,
+				{ ...options, ...extra },
+			)
+		}
+
+		// Holding the emoji button in the chat box: pick like the command and send it here.
+		async function holdRoulette() {
+			try {
+				const channelId = selected?.getChannelId?.()
+				if (!channelId) return
+				const result: any = await roulette('any', channelId, channelStore?.getChannel?.(channelId)?.guild_id)
+				if (result?.content) await send(channelId, result.content)
+			} catch (error) {
+				notify(`❌ Sticker Roulette failed: ${(error as Error)?.message ?? error}`)
+			}
+		}
+
+		// Discord's component names are minified, so the button is found by its accessibility label.
+		// An element that already handles long presses (reactions, picker items) is left alone.
+		const isEmojiButton = (props: any) =>
+			typeof props?.onPress === 'function' &&
+			!props.onLongPress &&
+			/emoji|expression/i.test(`${props.accessibilityLabel ?? ''} ${props.testID ?? ''} ${props.nativeID ?? ''}`)
+
+		const addLongPress = (args: any[]) => {
+			const [type, props, ...rest] = args
+			return typeof type !== 'string' && isEmojiButton(props)
+				? [type, { ...props, onLongPress: holdRoulette }, ...rest]
+				: args // a before-hook must return the args
+		}
+
+		const patchEmojiButton = (): (() => void) => {
+			const undo: Array<() => void> = []
+			const patch = (obj: any, key: string) => {
+				try {
+					undo.push(before(obj, key, addLongPress))
+				} catch {}
+			}
+			patch(React, 'createElement')
+			undo.push(
+				getModules(withProps('jsx', 'jsxs'), (mod: any) => {
+					const jsx = mod?.jsx ? mod : mod?.default
+					for (const key of ['jsx', 'jsxs', 'jsxDEV']) if (typeof jsx?.[key] === 'function') patch(jsx, key)
+				}),
+			)
+			return () => undo.forEach(fn => fn())
+		}
+
 		async function roulette(kind: Kind, channelId?: string, guildId?: string): Promise<unknown> {
 			problems.clear()
 
@@ -198,18 +265,8 @@ export default plugin({
 			if (!channelId || !messages?.sendMessage) {
 				return notify('❌ Sticker Roulette could not send a sticker here.')
 			}
-			// Like Discord's own send path: it needs the send options and a nonce, or it throws
-			// "Cannot read property 'apply' of undefined".
 			try {
-				const options: Record<string, unknown> = { ...messages.getSendMessageOptions?.({}) }
-				options.nonce ??= fakeSnowflake()
-				options.stickerIds = [choice.v.id]
-				await messages.sendMessage(
-					channelId,
-					{ content: '', tts: false, invalidEmojis: [], validNonShortcutEmojis: [] },
-					undefined,
-					options,
-				)
+				await send(channelId, '', { stickerIds: [choice.v.id] })
 			} catch (error) {
 				return notify(`❌ Could not send the sticker: ${(error as Error)?.message ?? error}`)
 			}
@@ -297,6 +354,13 @@ export default plugin({
 			getModules(withProps<UserStore>('getCurrentUser', 'getUser'), mod => {
 				users = mod
 			}),
+			getModules(withProps<ChannelIds>('getChannelId', 'getLastSelectedChannelId'), mod => {
+				selected = mod
+			}),
+			getModules(withProps<ChannelStore>('getChannel', 'getDMFromUserId'), mod => {
+				channelStore = mod
+			}),
+			patchEmojiButton(),
 			getModules(withProps<MessageActions>('receiveMessage', 'sendMessage'), mod => {
 				messages = mod
 			}),
@@ -347,6 +411,8 @@ export default plugin({
 				emojis = undefined
 				messages = undefined
 				users = undefined
+				selected = undefined
+				channelStore = undefined
 				frecency = undefined
 				protoStore = undefined
 			},

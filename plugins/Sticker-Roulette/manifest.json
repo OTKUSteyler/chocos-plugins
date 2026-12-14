@@ -4,7 +4,7 @@
   "name": "Sticker Roulette",
   "description": "Sends a random sticker or emoji, or one of your favorite emojis.",
   "author": "OTKUSteyler aka btmc727 <554071670143451176>",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
