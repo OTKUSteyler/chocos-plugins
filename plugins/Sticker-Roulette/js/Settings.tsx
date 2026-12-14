@@ -18,6 +18,7 @@ export default function Settings() {
 				<TableRadioRow label="Stickers only" value="sticker" />
 				<TableRadioRow label="Emojis only" value="emoji" />
 				<TableRadioRow label="Favorite emojis" value="favorite" />
+				<TableRadioRow label="Favorite stickers" value="favoriteSticker" />
 			</TableRadioGroup>
 		</ScrollView>
 	)
