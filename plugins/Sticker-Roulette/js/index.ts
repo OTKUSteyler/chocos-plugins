@@ -9,6 +9,8 @@ import { type Kind, getSettingsStorage } from './storage'
 const CHAT = 1
 const BUILT_IN_TEXT = 1
 const STRING_OPTION = 3
+const NO_FAVORITE_STICKERS =
+	"❌ You don't have any favorite stickers! Favorite some first, for example with the Expression Utils plugin."
 const NO_FAVORITES =
 	"❌ You don't have any favorite emojis! Favorite some in Discord's emoji picker first."
 const NOTHING_FOUND =
@@ -63,6 +65,7 @@ interface EmojiStore {
 interface FrecencyStore {
 	// Unicode emojis are stored as characters, custom ones as ids or names.
 	favoriteEmojis?: { emojis?: string[] }
+	favoriteStickers?: { stickerIds?: string[] }
 }
 
 interface FrecencyModule {
@@ -155,7 +158,7 @@ export default plugin({
 				.filter(e => e?.id && e.available !== false && !e.roles?.length && (nitro || !e.animated))
 		}
 
-		async function favoriteEmojis(): Promise<string[]> {
+		async function frecencyStore(): Promise<FrecencyStore | undefined> {
 			const creators = frecency?.FrecencyUserSettingsActionCreators
 			try {
 				await creators?.loadIfNecessary?.()
@@ -163,7 +166,7 @@ export default plugin({
 				console.error('[stickerroulette] Failed to load favorite emojis:', error)
 			}
 
-			const store = safe<FrecencyStore | undefined>(
+			return safe<FrecencyStore | undefined>(
 				'favorites',
 				undefined,
 				() =>
@@ -171,7 +174,10 @@ export default plugin({
 					protoStore?.frecencyWithoutFetchingLatest ??
 					protoStore?.settings?.frecency,
 			)
-			return (store?.favoriteEmojis?.emojis ?? []).filter(Boolean)
+		}
+
+		async function favoriteEmojis(): Promise<string[]> {
+			return ((await frecencyStore())?.favoriteEmojis?.emojis ?? []).filter(Boolean)
 		}
 
 		// Turns a stored favorite into something sendable.
@@ -247,17 +253,26 @@ export default plugin({
 				return { content: renderFavorite(pick(favorites), guildId) }
 			}
 
-			const pool: ({ t: 'sticker'; v: Sticker } | { t: 'emoji'; v: Emoji })[] = []
+			type Choice = { t: 'sticker'; v: Pick<Sticker, 'id'> } | { t: 'emoji'; v: Emoji }
+			let choice: Choice
 
-			if (kind !== 'emoji') {
-				for (const v of safe('stickers', [] as Sticker[], () => allStickers(guildId))) pool.push({ t: 'sticker', v })
-			}
-			if (kind !== 'sticker') {
-				for (const v of safe('emojis', [] as Emoji[], () => allEmojis(guildId))) pool.push({ t: 'emoji', v })
-			}
-			if (pool.length === 0) return notify(problems.size ? `❌ ${[...problems].join('; ')}` : NOTHING_FOUND)
+			if (kind === 'favoriteSticker') {
+				const ids = ((await frecencyStore())?.favoriteStickers?.stickerIds ?? []).filter(Boolean)
+				if (ids.length === 0) return notify(NO_FAVORITE_STICKERS)
+				choice = { t: 'sticker', v: { id: pick(ids) } }
+			} else {
+				const pool: Choice[] = []
 
-			const choice = pick(pool)
+				if (kind !== 'emoji') {
+					for (const v of safe('stickers', [] as Sticker[], () => allStickers(guildId))) pool.push({ t: 'sticker', v })
+				}
+				if (kind !== 'sticker') {
+					for (const v of safe('emojis', [] as Emoji[], () => allEmojis(guildId))) pool.push({ t: 'emoji', v })
+				}
+				if (pool.length === 0) return notify(problems.size ? `❌ ${[...problems].join('; ')}` : NOTHING_FOUND)
+
+				choice = pick(pool)
+			}
 
 			if (choice.t === 'emoji') {
 				const { id, name, animated } = choice.v
@@ -388,6 +403,7 @@ export default plugin({
 									choiceOf('sticker', 'Stickers only'),
 									choiceOf('emoji', 'Emojis only'),
 									choiceOf('favorite', 'Favorite emojis'),
+									choiceOf('favoriteSticker', 'Favorite stickers'),
 								],
 							},
 						],
@@ -395,7 +411,7 @@ export default plugin({
 							try {
 								const raw = args?.find(a => a.name === 'type')?.value
 								const kind: Kind =
-									raw === 'sticker' || raw === 'emoji' || raw === 'favorite'
+									raw === 'sticker' || raw === 'emoji' || raw === 'favorite' || raw === 'favoriteSticker'
 										? raw
 										: 'any'
 								return await roulette(kind, ctx?.channel?.id, ctx?.channel?.guild_id)

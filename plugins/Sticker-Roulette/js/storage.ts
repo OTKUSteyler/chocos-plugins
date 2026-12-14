@@ -1,6 +1,6 @@
 import { getJsonStorage, pluginStoragePathFor } from '@valenced/json-storage'
 
-export type Kind = 'any' | 'sticker' | 'emoji' | 'favorite'
+export type Kind = 'any' | 'sticker' | 'emoji' | 'favorite' | 'favoriteSticker'
 
 export interface StickerRouletteSettings {
 	/** What holding the emoji button picks from. */
