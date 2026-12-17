@@ -4,16 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 import * as assets from '@valenced/assets'
-import {
-	ActionSheetActionCreators,
-	ToastActionCreators,
-} from '@valenced/discord/actions'
+import { ActionSheetActionCreators } from '@valenced/discord/actions'
 import { Design } from '@valenced/discord/design'
 import { Stores } from '@valenced/discord/flux'
 import { getModules, lookupModule } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
 import { after, before } from '@valenced/patcher'
 import * as React from 'react'
+import { showToast } from '../../../shared/toast'
 import { wrapMethod } from '../../../shared/wrapMethod'
 import { createMenuInserter } from './menu'
 
@@ -102,10 +100,7 @@ export default plugin<{ jsonStorage: Storage }>({
 			storage.set({ hidden: [...hidden] })
 			redraw(channelId, messageId)
 			ActionSheetActionCreators.hideActionSheet()
-			ToastActionCreators.open({
-				key: 'hide-media',
-				content: show ? 'Media shown' : 'Media hidden',
-			})
+			showToast(show ? 'Media shown' : 'Media hidden', 'HideMedia')
 		}
 
 		let message: any
@@ -142,10 +137,13 @@ export default plugin<{ jsonStorage: Storage }>({
 				miss() {
 					if (warned) return
 					warned = true
-					ToastActionCreators.open({
-						key: 'hide-media-miss',
-						content: 'HideMedia: no button group found in the menu',
-					})
+					// Out of the render it was found in
+					setTimeout(() =>
+						showToast(
+							'HideMedia: no button group found in the menu',
+							'HideMediaMiss',
+						),
+					)
 				},
 			}
 		})
