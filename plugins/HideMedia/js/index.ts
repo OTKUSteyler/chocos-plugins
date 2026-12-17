@@ -14,8 +14,8 @@ import { getModules, lookupModule } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
 import { after, before } from '@valenced/patcher'
 import * as React from 'react'
-import { findMessageSheetGroupParent } from '../../../shared/messageSheet'
 import { wrapMethod } from '../../../shared/wrapMethod'
+import { createMenuInserter } from './menu'
 
 interface Storage {
 	hidden: string[]
@@ -108,65 +108,78 @@ export default plugin<{ jsonStorage: Storage }>({
 			})
 		}
 
-		function addRow(tree: any, message: any) {
-			const { ActionSheet, ActionSheetRow } = Design as any
-			const Group = ActionSheetRow?.Group
-			const parent = findMessageSheetGroupParent(tree, ActionSheet, Group)
-			if (!parent) return
+		let message: any
+		let active = true
+		let warned = false
 
-			const isHidden = hidden.has(message.id)
-			const icon = assets.getAssetIdByName(
-				isHidden ? 'EyeIcon' : 'EyeSlashIcon',
-			)
-			const row = React.createElement(ActionSheetRow, {
-				label: isHidden ? 'Show Media' : 'Hide Media',
-				icon: icon
-					? React.createElement(ActionSheetRow.Icon, { source: icon })
-					: undefined,
-				onPress: () => toggle(message.channel_id, message.id),
-			})
+		const addRow = createMenuInserter(() => {
+			const target = message
+			if (!active || !target) return
+			if (!hasMedia(target) && !hidden.has(target.id)) return
 
-			const children = [parent.props.children].flat()
-			const at = children.findIndex((c: any) => c?.type === Group)
-			children.splice(
-				at,
-				0,
-				React.createElement(Group, { key: 'hide-media' }, row),
-			)
-			parent.props.children = children
-		}
+			const { ActionSheetRow, TableRowGroup } = Design as any
+			const Group = ActionSheetRow.Group
+			return {
+				isGroup: element =>
+					element.type === Group || element.type === TableRowGroup,
+				build() {
+					const isHidden = hidden.has(target.id)
+					const icon = assets.getAssetIdByName(
+						isHidden ? 'EyeIcon' : 'EyeSlashIcon',
+					)
+					return React.createElement(
+						Group,
+						{ key: 'hide-media' },
+						React.createElement(ActionSheetRow, {
+							label: isHidden ? 'Show Media' : 'Hide Media',
+							icon: icon
+								? React.createElement(ActionSheetRow.Icon, { source: icon })
+								: undefined,
+							onPress: () => toggle(target.channel_id, target.id),
+						}),
+					)
+				},
+				miss() {
+					if (warned) return
+					warned = true
+					ToastActionCreators.open({
+						key: 'hide-media-miss',
+						content: 'HideMedia: no button group found in the menu',
+					})
+				},
+			}
+		})
 
 		// The sheet's module is loaded lazily, so it is patched the first time it opens
 		const patched = new WeakSet<object>()
-		let message: any
-		let active = true
 		cleanup(() => {
 			active = false
 			hidden.clear()
 		})
 		cleanup(
-			before(ActionSheetActionCreators as any, 'openLazy', (args: any[]) => {
-				const [sheet, key, props] = args
-				if (key !== SheetKey || !props?.message) return args
-				message = props.message
-				sheet.then((mod: any) => {
-					if (!active || patched.has(mod)) return
-					patched.add(mod)
-					// A memo component keeps its render function on `type`
-					const plain = typeof mod.default === 'function'
-					cleanup(
-						after(
-							plain ? mod : mod.default,
-							plain ? 'default' : 'type',
-							(tree: any) => {
-								if (message && (hasMedia(message) || hidden.has(message.id)))
-									addRow(tree, message)
-								return tree
-							},
-						),
-					)
-				})
-				return args
+			// Waited for, as the module may not be loaded yet when the plugin starts
+			getModules(withProps<any>('openLazy', 'hideActionSheet'), sheets => {
+				cleanup(
+					before(sheets, 'openLazy', (args: any[]) => {
+						const [sheet, key, props] = args
+						if (key !== SheetKey) return args
+						message = props?.message
+						sheet.then((mod: any) => {
+							if (!active || patched.has(mod)) return
+							patched.add(mod)
+							// A memo component keeps its render function on `type`
+							const plain = typeof mod.default === 'function'
+							cleanup(
+								after(
+									plain ? mod : mod.default,
+									plain ? 'default' : 'type',
+									addRow,
+								),
+							)
+						})
+						return args
+					}),
+				)
 			}),
 		)
 
