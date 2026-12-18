@@ -249,22 +249,30 @@ function badgeNodes(userId: string): ContentNode[] {
 
 // Badges go right after the mention, outside its highlight, which is measured
 // too short for the icons and cuts off the last one
-function withBadges(nodes: ContentNode[]): ContentNode[] {
+// Only a user's first mention in a message gets them, so repeated pings don't stack rows
+function withBadges(
+	nodes: ContentNode[],
+	seen = new Set<string>(),
+): ContentNode[] {
 	let changed = false
 	const result = nodes.flatMap(node => {
-		const updated = withBadge(node)
+		const updated = withBadge(node, seen)
 		if (updated.length !== 1 || updated[0] !== node) changed = true
 		return updated
 	})
 	return changed ? result : nodes
 }
 
-function withBadge(node: ContentNode): ContentNode[] {
-	if (patched.has(node)) return [node]
+function withBadge(node: ContentNode, seen: Set<string>): ContentNode[] {
+	if (patched.has(node)) {
+		if (node.userId) seen.add(node.userId)
+		return [node]
+	}
 
 	if (node.type === 'mention' && node.userId) {
 		const badges = badgeNodes(node.userId)
-		if (!badges.length) return [node]
+		if (!badges.length || seen.has(node.userId)) return [node]
+		seen.add(node.userId)
 		// The copy is remembered, so a row built again from patched content gets no second set
 		const copy = { ...node }
 		patched.add(copy)
@@ -273,12 +281,12 @@ function withBadge(node: ContentNode): ContentNode[] {
 
 	// Formatting nodes can hold mentions too
 	if (Array.isArray(node.content)) {
-		const content = withBadges(node.content)
+		const content = withBadges(node.content, seen)
 		if (content !== node.content) return [{ ...node, content }]
 	}
 
 	if (node.type === 'list' && node.items) {
-		const items = node.items.map(withBadges)
+		const items = node.items.map(item => withBadges(item, seen))
 		if (items.some((item, i) => item !== node.items![i]))
 			return [{ ...node, items }]
 	}
