@@ -990,7 +990,7 @@
       ],
       "icon": "NitroWheelIcon",
       "channels": {
-        "latest": "1.2.1"
+        "latest": "1.2.2"
       },
       "versions": {
         "1.0.4": {
@@ -1239,6 +1239,22 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.valenced.nitro-profiles@1.2.1.zip",
           "sha256": "42d5eb43bec0e62c47412651b652d13d7b323ac45f0030e80dba229b601e0b9c",
           "size": 3128,
+          "dependencies": {
+            "com.otkusteyler.lib": {
+              "version": ">=1.0.0 <2"
+            },
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.2.2": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.valenced.nitro-profiles@1.2.2.zip",
+          "sha256": "1e92085a597f3f8b6c750cdba54b4e5f30037d68a15179d6741eae43042db66e",
+          "size": 3857,
           "dependencies": {
             "com.otkusteyler.lib": {
               "version": ">=1.0.0 <2"
