@@ -5,12 +5,12 @@
   "description": "ディスコード!",
   "author": "Rico040",
   "contributors": ["OTKUSteyler aka btmc727 (Valenced port)"],
-  "version": "1.2.0",
+  "version": "1.2.1",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
     "discord": { "version": "*" }
   },
   "dist": {
-    "script": "index.ts"
+    "script": "index.js"
   }
 }
