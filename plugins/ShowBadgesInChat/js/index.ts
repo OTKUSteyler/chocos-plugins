@@ -44,6 +44,8 @@ type Http = {
 
 const TTL = 30 * 60 * 1000
 const FetchGap = 400
+// Redraws rescan the channel and rebuild every shown row, so profiles finishing in a burst share one
+const FlushGap = 1500
 
 // userId -> badge icon URLs, in the order the profile shows them
 const cache = new Map<
@@ -156,7 +158,7 @@ let flushTimer: ReturnType<typeof setTimeout> | undefined
 
 function redraw(userId: string) {
 	dirty.add(userId)
-	flushTimer ??= setTimeout(flush, 300)
+	flushTimer ??= setTimeout(flush, FlushGap)
 }
 
 function flush() {
