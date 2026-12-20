@@ -601,11 +601,12 @@ internal object Pet {
 		return when {
 			state in setOf(State.PRESS, State.DRAG, State.PET, State.FLY, State.WALK, State.LEAVING, State.SEEK) || spinRate > 0f -> 16
 			hopActive || walkIn || slideV != 0f || peekMoving || (treat != null && !treatLanded) -> 16
-			strip != null -> 33
-			mood != null && t < moodUntil -> 33
-			state == State.HANG || state == State.PEEK || state == State.STUCK -> 33
+			// Her strips play at 24 fps (a frame every 41.7 ms), so a slower tick lands late on some frames and judders.
+			strip != null -> 16
+			mood != null && t < moodUntil -> 16
+			state == State.HANG || state == State.PEEK || state == State.STUCK -> 16
 			state == State.SLEEP -> 200
-			else -> 50
+			else -> 16
 		}
 	}
 
