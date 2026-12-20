@@ -114,7 +114,7 @@
       ],
       "icon": "ReactionIcon",
       "channels": {
-        "latest": "2.0.3"
+        "latest": "2.0.4"
       },
       "versions": {
         "1.0.2": {
@@ -198,6 +198,19 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.capri-pet@2.0.3.zip",
           "sha256": "93779e0698b51db638dd4e0819062962453bdbd4d0f9fd01c396317bddb54559",
           "size": 1600852,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1.0 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "2.0.4": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.capri-pet@2.0.4.zip",
+          "sha256": "0f38530f6472fb5f41696f686309890af2bf9c3a1a3c6bfa2f5f30a48a53731b",
+          "size": 1601097,
           "dependencies": {
             "valenced.api": {
               "version": ">=1.0 <2"
