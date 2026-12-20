@@ -5,6 +5,43 @@ import { Design } from "@valenced/discord/design"
 import * as React from "react"
 import * as ReactNative from "react-native"
 
+/**
+ * A drag slider made only of React Native views. Discord's own Slider stopped honouring its range on
+ * Discord 358.15 (the thumb sat at value/100 and drags came back as 0 to 100).
+ */
+function Track({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
+	const { View, PanResponder } = ReactNative
+	const [width, setWidth] = React.useState(1)
+	const live = React.useRef({ width, min, max, onChange })
+	live.current = { width, min, max, onChange }
+	const start = React.useRef(0)
+	const set = (ratio: number) => {
+		const p = live.current
+		p.onChange(Math.round(p.min + Math.min(Math.max(ratio, 0), 1) * (p.max - p.min)))
+	}
+	const pan = React.useRef(
+		PanResponder.create({
+			onStartShouldSetPanResponder: () => true,
+			onMoveShouldSetPanResponder: () => true,
+			// The page scrolls vertically, so a drag that began on the slider stays with it.
+			onPanResponderTerminationRequest: () => false,
+			onPanResponderGrant: e => {
+				start.current = Math.min(Math.max(e.nativeEvent.locationX / live.current.width, 0), 1)
+				set(start.current)
+			},
+			onPanResponderMove: (_, g) => set(start.current + g.dx / live.current.width),
+		}),
+	).current
+	const ratio = Math.min(Math.max((value - min) / (max - min), 0), 1)
+	return (
+		<View onLayout={e => setWidth(e.nativeEvent.layout.width || 1)} style={{ height: 32, justifyContent: "center" }} {...pan.panHandlers}>
+			<View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: "#808080", opacity: 0.4 }} />
+			<View pointerEvents="none" style={{ position: "absolute", height: 4, borderRadius: 2, width: `${ratio * 100}%`, backgroundColor: "#ff9a5c" }} />
+			<View pointerEvents="none" style={{ position: "absolute", left: `${ratio * 100}%`, marginLeft: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: "#ffffff" }} />
+		</View>
+	)
+}
+
 /** Snaps to Small, Medium or Large when it's within [SIZE.snap] dp of one; anywhere else is fine. */
 function snap(dp: number): number {
 	const near = SIZE_STOPS.find(s => Math.abs(s.dp - dp) <= SIZE.snap)
@@ -19,7 +56,7 @@ let pending: ReturnType<typeof setTimeout> | undefined
  */
 export function SizeSlider({ value }: { value: number }) {
 	const { View } = ReactNative
-	const { TableRowGroup, Text, Slider } = Design as any
+	const { TableRowGroup, Text } = Design as any
 	const [shown, setShown] = React.useState(value)
 	React.useEffect(() => setShown(value), [value])
 	const onChange = (raw: number) => {
@@ -33,7 +70,7 @@ export function SizeSlider({ value }: { value: number }) {
 		<TableRowGroup title="Size">
 			{/* In a real row, so it sits on the row's surface under any theme (design doc §3.6). */}
 			<FieldRow label={sizeLabel(shown)}>
-				<Slider step={1} value={shown} minimumValue={SIZE.min} maximumValue={SIZE.max} onValueChange={onChange} />
+				<Track value={shown} min={SIZE.min} max={SIZE.max} onChange={onChange} />
 				<View style={{ height: 16 }}>
 					{SIZE_STOPS.map(stop => (
 						<Text
