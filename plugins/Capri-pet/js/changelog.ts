@@ -3,6 +3,12 @@ import type { ChangelogEntry } from '../../../shared/changelog'
 /** Newest first. Every version users got gets an entry; see shared/changelog.tsx. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '2.0.4',
+		date: '2026-12-20',
+		title: 'Even animations',
+		changes: ['Capri keeps time from when she starts, so her animations stay smooth however long the phone has been on.'],
+	},
+	{
 		version: '2.0.3',
 		date: '2026-12-20',
 		title: 'Size slider fix',

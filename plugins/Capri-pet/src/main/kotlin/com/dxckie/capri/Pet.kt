@@ -441,7 +441,7 @@ internal object Pet {
 	/** Leaving finished (the outro played), so the views can go. */
 	private var afterLeave: (() -> Unit)? = null
 
-	private fun now(): Float = SystemClock.uptimeMillis() / 1000f
+	private fun now(): Float = secondsNow()
 
 	private val tickRunnable = Runnable { tick() }
 

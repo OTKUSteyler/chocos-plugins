@@ -30,7 +30,7 @@ internal object ScreenFx {
 
 	val kinds = setOf("love", "laugh", "hi", "bye", "sleepy", "sad", "wow", "party", "cool", "food", "music", "thanks")
 
-	private fun now() = SystemClock.uptimeMillis() / 1000f
+	private fun now(): Float = secondsNow()
 
 	/** Plays [kind] on [root], just under [pet]. [ox], [oy]: the pet's centre, for effects that start there. */
 	fun play(root: ViewGroup, pet: View?, kind: String, ox: Float, oy: Float, force: Boolean = false) {

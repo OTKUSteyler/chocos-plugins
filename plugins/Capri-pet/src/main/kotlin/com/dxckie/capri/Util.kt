@@ -9,6 +9,14 @@ import android.view.View
 
 internal val mainHandler = Handler(Looper.getMainLooper())
 
+private val clockStart = android.os.SystemClock.uptimeMillis()
+
+/**
+ * Seconds since the pet's code loaded. Raw uptime as a Float is only good to 8 ms after a day on and 30 ms
+ * after three, which made the 24 fps strips step unevenly; counting from here keeps the number small.
+ */
+internal fun secondsNow(): Float = (android.os.SystemClock.uptimeMillis() - clockStart) / 1000f
+
 /**
  * How often a "now and then" thing happens: 1 Rare, 2 Sometimes (the original timing), 3 Often,
  * 4 Very often. Off is the thing's own switch. Scales the waits, so randomness stays.

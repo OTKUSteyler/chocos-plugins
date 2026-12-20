@@ -46,7 +46,7 @@ internal object StarStrike {
 	private var rays = emptyList<FloatArray>()
 	private var sparks = FloatArray(0)
 
-	private fun now() = SystemClock.uptimeMillis() / 1000f
+	private fun now(): Float = secondsNow()
 
 	val active get() = running
 
