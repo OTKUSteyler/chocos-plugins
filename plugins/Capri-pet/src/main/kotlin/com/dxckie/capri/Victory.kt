@@ -40,7 +40,7 @@ internal object Victory {
 	/** Hair shards: angle, speed, size, spin, colour. */
 	private var shards = emptyList<FloatArray>()
 
-	private fun now() = SystemClock.uptimeMillis() / 1000f
+	private fun now(): Float = secondsNow()
 
 	val active get() = running
 

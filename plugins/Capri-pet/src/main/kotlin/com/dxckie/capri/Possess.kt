@@ -45,7 +45,7 @@ internal object Possess {
 	private var capriY = 0f
 	private var eyes = emptyList<Eye>()
 
-	private fun now() = SystemClock.uptimeMillis() / 1000f
+	private fun now(): Float = secondsNow()
 
 	val active get() = running
 

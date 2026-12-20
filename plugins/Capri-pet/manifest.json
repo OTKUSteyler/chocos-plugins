@@ -9,7 +9,7 @@
 		"bleelblep (https://github.com/bleelblep \"GitHub\")"
 	],
 	"icon": "ReactionIcon",
-	"version": "2.0.3",
+	"version": "2.0.4",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1.0 <2"
