@@ -758,7 +758,7 @@
       ],
       "icon": "AwardIcon",
       "channels": {
-        "latest": "2.6.3"
+        "latest": "2.6.4"
       },
       "versions": {
         "1.0.1": {
@@ -895,6 +895,19 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.show-badges-in-chat@2.6.3.zip",
           "sha256": "a61a26b3269e31d58c071716cf9e6d4e3a1e15221f321db0aca7fc968cf0aa3e",
           "size": 30457,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "2.6.4": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.show-badges-in-chat@2.6.4.zip",
+          "sha256": "3f79af6ee7e89288daa1fabb007a470c4b74ad87e5041673cadd81db853ae1a0",
+          "size": 30006,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
