@@ -1,4 +1,5 @@
 import { FieldRow } from "./fieldGroup"
+import { Track } from "./sizeSlider"
 import { Design } from "@valenced/discord/design"
 import * as ReactNative from "react-native"
 
@@ -37,7 +38,7 @@ export function RateSlider({
 	onChange: (on: boolean, rate: number) => void
 }) {
 	const { View } = ReactNative
-	const { Text, TableRowGroup, Slider } = Design as any
+	const { Text, TableRowGroup } = Design as any
 
 	const level = on ? Math.min(4, Math.max(1, rate)) : 0
 	const scale = SCALE[level]
@@ -47,27 +48,25 @@ export function RateSlider({
 		<TableRowGroup>
 			<FieldRow label={`${title} — ${LEVELS[level]}`}>
 				<View style={{ gap: 8, opacity: disabled ? 0.5 : 1 }}>
-				<Text color="text-muted" variant="text-sm/normal">
+				<Text color="text-muted" variant="body-sm/normal">
 					{description} {when}
 				</Text>
-				<Slider
-					step={1}
-					value={level}
-					minimumValue={0}
-					maximumValue={4}
-					disabled={disabled}
-					onValueChange={(v: number) => {
-						const next = Math.round(v)
-						if (next === level) return
-						onChange(next > 0, next > 0 ? next : rate)
-					}}
-				/>
+				<View pointerEvents={disabled ? "none" : "auto"}>
+					<Track
+						value={level}
+						min={0}
+						max={4}
+						onChange={next => {
+							if (next !== level) onChange(next > 0, next > 0 ? next : rate)
+						}}
+					/>
+				</View>
 				<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 					{LEVELS.map((label, i) => (
 						<Text
 							key={label}
 							color={i === level ? "text-default" : "text-muted"}
-							variant={i === level ? "text-xs/semibold" : "text-xs/normal"}
+							variant={i === level ? "body-xs/semibold" : "body-xs/normal"}
 						>
 							{label}
 						</Text>

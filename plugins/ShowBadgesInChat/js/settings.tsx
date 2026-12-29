@@ -29,7 +29,7 @@ function Badges() {
 function Preview({ ping, username }: { ping: boolean; username: boolean }) {
 	return (
 		<Stack spacing={8}>
-			<Text variant="text-sm/semibold" color="text-muted">
+			<Text variant="body-sm/semibold" color="text-muted">
 				Preview
 			</Text>
 			<View
@@ -50,15 +50,15 @@ function Preview({ ping, username }: { ping: boolean; username: boolean }) {
 					}}
 				/>
 				<View style={{ flex: 1, gap: 4 }}>
-					<Text variant="text-md/semibold" color="text-default">
+					<Text variant="body-md/semibold" color="text-default">
 						duckie
 					</Text>
 					{username && <Badges />}
 					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-						<Text variant="text-md/normal" color="text-default">
+						<Text variant="body-md/normal" color="text-default">
 							hey
 						</Text>
-						<Text variant="text-md/semibold" color="text-link">
+						<Text variant="body-md/semibold" color="text-link">
 							@duckie
 						</Text>
 						{ping && <Badges />}

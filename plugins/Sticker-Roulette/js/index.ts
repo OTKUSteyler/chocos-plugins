@@ -1,10 +1,11 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { before, instead } from '@valenced/patcher'
+import { before } from '@valenced/patcher'
 import * as React from 'react'
 import { showToast } from '../../../shared/toast'
 import Settings from './Settings'
 import { type Kind, getSettingsStorage } from './storage'
+import { wrapMethod } from '../../../shared/wrapMethod'
 
 const CHAT = 1
 const BUILT_IN_TEXT = 1
@@ -309,7 +310,7 @@ export default plugin({
 			let reentrant = false
 			let last: Command[] = []
 
-			return instead(
+			return wrapMethod(
 				module as any,
 				'getBuiltInCommands',
 				(args: any[], original: (...a: any[]) => any) => {

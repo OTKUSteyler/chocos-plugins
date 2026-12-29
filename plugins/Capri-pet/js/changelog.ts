@@ -3,6 +3,12 @@ import type { ChangelogEntry } from '../../../shared/changelog'
 /** Newest first. Every version users got gets an entry; see shared/changelog.tsx. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '2.0.5',
+		date: '2026-12-29',
+		title: 'Slider fixes',
+		changes: ['The activity and Fun sliders work again on Discord 358.15.'],
+	},
+	{
 		version: '2.0.4',
 		date: '2026-12-20',
 		title: 'Even animations',

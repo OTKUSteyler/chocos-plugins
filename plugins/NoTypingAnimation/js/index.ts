@@ -1,9 +1,9 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
 import type { Settings } from './shared'
+import { wrapMethod } from '../../../shared/wrapMethod'
 
 interface CustomTypingIndicatorModule {
 	getViewableCustomTypingIndicatorConfig(...args: unknown[]): unknown
@@ -27,9 +27,9 @@ export default plugin<{ jsonStorage: Settings }>({
 			getModules(withProps('getTypingUsers'), TypingStore => {
 				cleanup(
 					// Switch off: typing hidden like before. Switch on: normal indicator shows.
-					instead(TypingStore as any, 'getTypingUsers', (args: any[], original: (...a: any[]) => any) =>
-						only() ? original(...args) : {},
-					),
+					wrapMethod(TypingStore, 'getTypingUsers', function (this: unknown, args, original) {
+						return only() ? original.apply(this, args) : {}
+					}),
 				)
 			}),
 			// Same approach as role-color-everywhere (VVispy): no config means Discord renders the regular message.
@@ -40,7 +40,7 @@ export default plugin<{ jsonStorage: Settings }>({
 				),
 				mod => {
 					cleanup(
-						instead(mod, 'getViewableCustomTypingIndicatorConfig', function (this: unknown, args, original) {
+						wrapMethod(mod, 'getViewableCustomTypingIndicatorConfig', function (this: unknown, args, original) {
 							return only() ? null : Reflect.apply(original, this, args)
 						}),
 					)

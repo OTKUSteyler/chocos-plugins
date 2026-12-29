@@ -1,6 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { wrapMethod } from '../../../shared/wrapMethod'
 
 const CHAT = 1
 const BUILT_IN_TEXT = 1
@@ -95,7 +95,7 @@ export default plugin({
 			let reentrant = false
 			let last: Command[] = []
 
-			return instead(
+			return wrapMethod(
 				module as any,
 				'getBuiltInCommands',
 				(args: any[], original: (...a: any[]) => any) => {

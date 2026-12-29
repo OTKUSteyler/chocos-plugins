@@ -46,17 +46,17 @@ export default function Settings() {
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
 						<View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-							<Text color="text-default" variant="text-md/semibold">
+							<Text color="text-default" variant="body-md/semibold">
 								A little pet that lives on your screen
 							</Text>
-							<Text color="text-muted" variant="text-sm/normal" style={{ marginTop: 8 }}>
+							<Text color="text-muted" variant="body-sm/normal" style={{ marginTop: 8 }}>
 								Tap to poke, double-tap to jump, hold to pet (swipe back and forth), drag to carry, flick to
 								throw. If it ate something, tap it to get it back.
 							</Text>
 						</View>
 					</Card>
 
-					<Text color="text-muted" variant="text-sm/normal">
+					<Text color="text-muted" variant="body-sm/normal">
 						It only lives on this phone. Nothing it does is sent to Discord or anyone else.
 					</Text>
 

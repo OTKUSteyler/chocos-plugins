@@ -1,6 +1,7 @@
 import { FieldRow } from "../fieldGroup"
 import { rowIcon } from "../icon"
 import { useBottomPadding } from "../safeArea"
+import { Track } from "../sizeSlider"
 import { update, useSettings } from "../state"
 import * as components from "@valenced/components"
 import { Design } from "@valenced/discord/design"
@@ -20,21 +21,19 @@ const STEPS = [
 
 function ActivitySlider({ wander, activity }: { wander: boolean; activity: number }) {
 	const { View } = ReactNative
-	const { TableRowGroup, Text, Slider } = Design as any
+	const { TableRowGroup, Text } = Design as any
 	const step = wander ? Math.min(3, Math.max(0, activity)) + 1 : 0
 	return (
 		<TableRowGroup title="Activity">
 			<FieldRow label={STEPS[step].label}>
-				<Text color="text-muted" variant="text-sm/normal">
+				<Text color="text-muted" variant="body-sm/normal">
 					{STEPS[step].about}
 				</Text>
-				<Slider
-					step={1}
+				<Track
 					value={step}
-					minimumValue={0}
-					maximumValue={4}
-					onValueChange={(raw: number) => {
-						const next = Math.round(raw)
+					min={0}
+					max={4}
+					onChange={next => {
 						if (next === step) return
 						update(next === 0 ? { wander: false } : { wander: true, activity: next - 1 })
 					}}
@@ -44,7 +43,7 @@ function ActivitySlider({ wander, activity }: { wander: boolean; activity: numbe
 						<Text
 							key={s.label}
 							color={i === step ? "text-default" : "text-muted"}
-							variant={i === step ? "text-xs/semibold" : "text-xs/normal"}
+							variant={i === step ? "body-xs/semibold" : "body-xs/normal"}
 						>
 							{s.label}
 						</Text>

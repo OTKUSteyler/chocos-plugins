@@ -135,7 +135,7 @@ export default function Reaction() {
 						</TableRowGroup>
 					) : (
 						<View style={{ paddingHorizontal: 16 }}>
-							<Text variant="text-sm/normal" color="text-muted">
+							<Text variant="body-sm/normal" color="text-muted">
 								No keywords, so this reaction never plays. Add one above.
 							</Text>
 						</View>

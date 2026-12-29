@@ -72,7 +72,7 @@ export function FieldRow({ label, description, children }: FieldRowProps) {
 				<View style={{ gap: 8, marginTop: 8 }}>
 					{children}
 					{description ? (
-						<Text variant="text-sm/normal" color="text-muted">
+						<Text variant="body-sm/normal" color="text-muted">
 							{description}
 						</Text>
 					) : null}
