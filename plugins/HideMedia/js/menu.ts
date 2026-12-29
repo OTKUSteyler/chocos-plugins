@@ -1,3 +1,5 @@
+import * as React from 'react'
+
 /**
  * Puts a group above the first button group of the message menu.
  *
@@ -9,15 +11,24 @@ export interface MenuPatch {
 	isGroup(element: any): boolean
 	/** The element to put first. Called only once a group was found. */
 	build(): any
-	/** A search reached the bottom with nothing left to look into. */
+	/** No group turned up anywhere in the menu. */
 	miss?(): void
 }
 
 const MaxDepth = 8
+// Long enough for the components inside the sheet to have rendered
+const MissDelay = 500
 
 export function createMenuInserter(patch: () => MenuPatch | undefined) {
 	// Cached, so React sees the same component type on every render and keeps its state
 	const wrappers = new WeakMap<object, any>()
+
+	// The one component that gets the row, so siblings with groups do not each add it
+	const Root = {}
+	let owner: object | null = null
+	// Whether the row has ever been placed, after which a miss is not reported
+	let placed = false
+	let missTimer: ReturnType<typeof setTimeout> | undefined
 
 	function insert(tree: any, current: MenuPatch): { tree: any; done: boolean } {
 		let done = false
@@ -59,7 +70,15 @@ export function createMenuInserter(patch: () => MenuPatch | undefined) {
 		if (!wrapper) {
 			const render = memo ? type.type : type
 			const wrapped = function HideMediaMenu(this: unknown, ...args: any[]) {
-				return process(render.apply(this, args), depth)
+				const self = React.useRef({}).current
+				// Gives the row up if this component goes away
+				React.useEffect(
+					() => () => {
+						if (owner === self) owner = null
+					},
+					[],
+				)
+				return process(render.apply(this, args), depth, self)
 			}
 			wrapper = memo ? { ...type, type: wrapped } : wrapped
 			wrappers.set(type, wrapper)
@@ -69,37 +88,45 @@ export function createMenuInserter(patch: () => MenuPatch | undefined) {
 	}
 
 	/** Wraps the outermost function components of a tree that had no group in it. */
-	function descend(node: any, depth: number, found: { any: boolean }): any {
+	function descend(node: any, depth: number): any {
 		if (!node) return node
-		if (Array.isArray(node))
-			return node.map(child => descend(child, depth, found))
+		if (Array.isArray(node)) return node.map(child => descend(child, depth))
 		if (!node.props) return node
 
 		const type = wrapType(node.type, depth + 1)
-		if (type !== node.type) {
-			found.any = true
-			return { ...node, type }
-		}
+		if (type !== node.type) return { ...node, type }
 		const { children } = node.props
 		if (!children || typeof children === 'function') return node
 		return {
 			...node,
-			props: { ...node.props, children: descend(children, depth, found) },
+			props: { ...node.props, children: descend(children, depth) },
 		}
 	}
 
-	function process(tree: any, depth = 0): any {
+	function process(tree: any, depth: number, self: object): any {
 		const current = patch()
 		if (!current) return tree
 
 		const result = insert(tree, current)
-		if (result.done) return result.tree
-
-		const found = { any: false }
-		const next = depth < MaxDepth ? descend(tree, depth, found) : tree
-		if (!found.any && depth === 0) current.miss?.()
-		return next
+		if (result.done) {
+			if (owner !== null && owner !== self) return tree
+			owner = self
+			placed = true
+			return result.tree
+		}
+		return depth < MaxDepth ? descend(tree, depth) : tree
 	}
 
-	return (tree: any) => process(tree)
+	return (tree: any) => {
+		// A new render of the sheet starts the search over
+		owner = null
+		clearTimeout(missTimer)
+		const current = patch()
+		const next = process(tree, 0, Root)
+		if (current && !placed)
+			missTimer = setTimeout(() => {
+				if (!placed) current.miss?.()
+			}, MissDelay)
+		return next
+	}
 }
