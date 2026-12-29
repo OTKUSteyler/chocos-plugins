@@ -69,7 +69,7 @@ export default function Spells() {
 				<Stack spacing={24}>
 					{!groups ? (
 						<View style={{ paddingHorizontal: 16 }}>
-							<Text color="text-feedback-warning" variant="text-sm/medium">
+							<Text color="text-feedback-warning" variant="body-sm/medium">
 								VFX isn't running, so there's nothing to choose from. Spells are shown by VFX: install
 								or turn it on, then come back here.
 							</Text>

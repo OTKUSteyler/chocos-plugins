@@ -122,7 +122,7 @@ export default function Settings() {
 								<Text variant="heading-xl/bold" color="text-strong">
 									Nitro Profiles
 								</Text>
-								<Text variant="text-md/medium" color="text-subtle">
+								<Text variant="body-md/medium" color="text-subtle">
 									Personalize profiles with community banner and avatar collections.
 								</Text>
 							</Stack>
@@ -134,7 +134,7 @@ export default function Settings() {
 							<Image source={{ uri: bannerUrl }} resizeMode="cover" style={styles.banner} />
 						) : (
 							<View style={styles.bannerEmpty}>
-								<Text variant="text-md/medium" color="text-subtle" style={styles.center}>
+								<Text variant="body-md/medium" color="text-subtle" style={styles.center}>
 									{settings.userbgEnabled
 										? 'No USRBG banner found for your account'
 										: 'Custom banners are turned off'}
@@ -186,7 +186,7 @@ export default function Settings() {
 					</TableRowGroup>
 
 					{!!status && (
-						<Text variant="text-sm/medium" color="text-subtle" style={styles.center}>
+						<Text variant="body-sm/medium" color="text-subtle" style={styles.center}>
 							{status}
 						</Text>
 					)}

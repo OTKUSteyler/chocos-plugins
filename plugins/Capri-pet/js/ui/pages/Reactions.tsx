@@ -34,13 +34,13 @@ export default function Reactions() {
 			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
 				<Stack spacing={24}>
 					<View style={{ paddingHorizontal: 16 }}>
-						<Text variant="text-sm/normal" color="text-muted">
+						<Text variant="body-sm/normal" color="text-muted">
 							{`When a message in the channel you have open, or a DM, has one of a reaction's keywords, ${name} reacts. The first match in this list wins. Tap a reaction to change its keywords.`}
 						</Text>
 					</View>
 					{!s.discord ? (
 						<View style={{ paddingHorizontal: 16 }}>
-							<Text variant="text-sm/medium" color="text-feedback-warning">
+							<Text variant="body-sm/medium" color="text-feedback-warning">
 								Reacting to Discord is off, so none of these play. Turn it on in Reactions.
 							</Text>
 						</View>

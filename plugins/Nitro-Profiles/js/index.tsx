@@ -1,9 +1,9 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
 import { clearData, fetchBG, fetchPFP, getBGData, getCustomAvatar } from './data'
 import Settings from './Settings'
 import { getRuntimeSettings, loadRuntimeSettings } from './storage'
+import { wrapMethod } from '../../../shared/wrapMethod'
 
 interface BannerModule {
 	getUserBannerURL(user: any): any
@@ -28,7 +28,7 @@ function safeInstead(mod: any, key: string, handler: Handler): () => void {
 
 	for (const target of candidates) {
 		try {
-			return instead(target, key, (args: any[], original: (...a: any[]) => any) =>
+			return wrapMethod(target, key, (args: any[], original: (...a: any[]) => any) =>
 				handler(args, (...a: any[]) => original.apply(target, a)),
 			)
 		} catch (e) {
@@ -49,7 +49,9 @@ export default plugin({
 		const isBGEnabled = () => getRuntimeSettings().userbgEnabled
 		const isPFPEnabled = () => getRuntimeSettings().userpfpEnabled
 
-		await Promise.all([fetchBG(), fetchPFP()])
+		// Not awaited: the patches read the data live, and a slow host must not delay startup.
+		void fetchBG()
+		void fetchPFP()
 
 		cleanup(
 			getModules(withProps<BannerModule>('getUserBannerURL'), mod => {

@@ -19,7 +19,7 @@ export function Credit({ author }: { author?: string } = {}) {
 		<View style={{ alignItems: 'center', gap: 2, opacity: 0.8 }}>
 			<Text
 				color="text-muted"
-				variant="text-sm/semibold"
+				variant="body-sm/semibold"
 				style={{ textAlign: 'center' }}
 			>
 				Made by {author ?? 'bleelblep'}
@@ -27,7 +27,7 @@ export function Credit({ author }: { author?: string } = {}) {
 			{author ? (
 				<Text
 					color="text-muted"
-					variant="text-xxs/normal"
+					variant="body-xxs/normal"
 					style={{ textAlign: 'center' }}
 				>
 					Ported by bleelblep

@@ -9,7 +9,7 @@ import * as ReactNative from "react-native"
  * A drag slider made only of React Native views. Discord's own Slider stopped honouring its range on
  * Discord 358.15 (the thumb sat at value/100 and drags came back as 0 to 100).
  */
-function Track({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
+export function Track({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
 	const { View, PanResponder } = ReactNative
 	const [width, setWidth] = React.useState(1)
 	const live = React.useRef({ width, min, max, onChange })
@@ -75,7 +75,7 @@ export function SizeSlider({ value }: { value: number }) {
 					{SIZE_STOPS.map(stop => (
 						<Text
 							key={stop.label}
-							variant="text-xs/normal"
+							variant="body-xs/normal"
 							color={stop.dp === shown ? "text-default" : "text-muted"}
 							style={{ position: "absolute", left: `${((stop.dp - SIZE.min) / span) * 100}%`, transform: [{ translateX: -24 }], width: 48, textAlign: "center" }}
 						>
