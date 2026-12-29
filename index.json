@@ -568,7 +568,7 @@
       "author": "choccychan aka btmc727 <554071670143451176>",
       "icon": "HomeIcon",
       "channels": {
-        "latest": "1.1.2"
+        "latest": "1.1.3"
       },
       "versions": {
         "1.0.0": {
@@ -731,6 +731,19 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.lib@1.1.2.zip",
           "sha256": "1453839ff5e815648739e3b127714e4a297bbeba1eb18574bab1bdee3edfe04a",
           "size": 54587,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.3": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.lib@1.1.3.zip",
+          "sha256": "52d9afd1e0907bc37e791632341ddea7bb821bd4b0f3d2ab7ed2180a8e6caa06",
+          "size": 54791,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
