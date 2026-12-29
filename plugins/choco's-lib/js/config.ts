@@ -26,25 +26,49 @@ export const PLUGINS_USING_LIB = [
 	{
 		name: 'Nitro Profiles',
 		description: 'Shows community UserBG banners and UserPFP avatars.',
-		version: '1.1.5',
+		version: '1.2.3',
 		url: `${REPO}/Nitro-Profiles`,
 	},
 	{
 		name: 'NoTypingAnimation',
 		description: 'Disables the CPU-intensive typing dots animation.',
-		version: '1.3.0',
+		version: '1.3.1',
 		url: `${REPO}/NoTypingAnimation`,
 	},
 	{
 		name: 'GIF Roulette',
 		description: 'Sends a random GIF from your favorites.',
-		version: '1.0.6',
+		version: '1.1.4',
 		url: `${REPO}/GifRoulette`,
 	},
 	{
 		name: 'LoginSound',
 		description: 'Plays a custom sound when you log in to Discord.',
-		version: '1.0.1',
+		version: '1.2.1',
 		url: `${REPO}/login-sound`,
+	},
+	{
+		name: 'HideMedia',
+		description: 'Hides attachments, embeds and stickers on individual messages.',
+		version: '1.0.3',
+		url: `${REPO}/HideMedia`,
+	},
+	{
+		name: 'Sticker Roulette',
+		description: 'Sends a random sticker or emoji, or one of your favorite emojis.',
+		version: '1.3.4',
+		url: `${REPO}/Sticker-Roulette`,
+	},
+	{
+		name: 'Capri Pet',
+		description: 'A pixel pet that lives on top of Discord.',
+		version: '2.0.5',
+		url: `${REPO}/Capri-pet`,
+	},
+	{
+		name: 'ShowBadgesInChat',
+		description: 'Shows profile badges beside mentions and usernames in chat.',
+		version: '2.6.5',
+		url: `${REPO}/ShowBadgesInChat`,
 	},
 ]
