@@ -15,7 +15,7 @@ export const AUTHOR = {
 
 // Direct link to an audio file (.mp3 or .ogg) that plays while the lib's page is open.
 // Leave empty for silence.
-export const SETTINGS_TRACK = ''
+export const SETTINGS_TRACK = 'https://github.com/OTKUSteyler/chocos-plugins/raw/refs/heads/main/plugins/choco's-lib/js/RiveR%20-%20Solo.mp3'
 
 export const LIB_NAME = 'Choco’sLib'
 export const LIB_DESCRIPTION =
