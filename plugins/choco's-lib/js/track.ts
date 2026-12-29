@@ -14,6 +14,25 @@ interface SoundManager {
 
 // Not the one LoginSound uses, so neither stops the other
 const SOUND_ID = 6971
+// Opening and closing the page quicker than this never touches the player
+const StartDelay = 500
+
+// The track is prepared once and reused. Preparing again for every visit, with
+// the last load still running, piles up native players under one id.
+let loaded: { url: string; duration: Promise<number> } | undefined
+
+function load(manager: SoundManager, url: string): Promise<number> {
+	if (loaded?.url === url) return loaded.duration
+	const duration = new Promise<number>((resolve, reject) => {
+		manager.prepare(url, 'music', SOUND_ID, (error, sound) => {
+			if (sound) return resolve(sound.duration)
+			loaded = undefined // Tried again on the next visit
+			reject(error)
+		})
+	})
+	loaded = { url, duration }
+	return duration
+}
 
 /** Plays `url` on repeat for as long as the component is on screen. */
 export function useSettingsTrack(url: string) {
@@ -22,26 +41,37 @@ export function useSettingsTrack(url: string) {
 		if (!url || !manager) return
 
 		let closed = false
+		let playing = false
 		let timer: ReturnType<typeof setTimeout> | undefined
 
-		manager.prepare(url, 'music', SOUND_ID, (_error, sound) => {
-			// The page can close while the track is still loading
-			if (closed || !sound) return
-			// Not awaiting `play`, as it may only settle once the track has ended
-			const start = () => {
-				manager.play(SOUND_ID)
-				timer = setTimeout(() => {
-					manager.stop(SOUND_ID)
-					start()
-				}, sound.duration)
-			}
-			start()
-		})
+		const stop = () => {
+			// Only what was started is stopped
+			if (playing) manager.stop(SOUND_ID)
+			playing = false
+		}
+
+		const play = (duration: number) => {
+			playing = true
+			manager.play(SOUND_ID)
+			timer = setTimeout(() => {
+				stop()
+				play(duration)
+			}, duration)
+		}
+
+		timer = setTimeout(() => {
+			load(manager, url).then(
+				duration => {
+					if (!closed) play(duration)
+				},
+				error => console.log("choco's lib: could not load the song", error),
+			)
+		}, StartDelay)
 
 		return () => {
 			closed = true
 			clearTimeout(timer)
-			manager.stop(SOUND_ID)
+			stop()
 		}
 	}, [url])
 }
