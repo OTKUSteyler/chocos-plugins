@@ -13,6 +13,10 @@ export const AUTHOR = {
 	websiteUrl: '',
 }
 
+// Direct link to an audio file (.mp3 or .ogg) that plays while the lib's page is open.
+// Leave empty for silence.
+export const SETTINGS_TRACK = ''
+
 export const LIB_NAME = 'Choco’sLib'
 export const LIB_DESCRIPTION =
 	'A cozy home for my Valenced plugins, with links and a quick list of projects.'

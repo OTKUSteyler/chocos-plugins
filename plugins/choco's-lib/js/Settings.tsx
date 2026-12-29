@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, Text, View } from 'react-native'
 import { FALLBACK_AVATAR, FALLBACK_BANNER } from './assets'
-import { AUTHOR, LIB_DESCRIPTION, LIB_NAME, PLUGINS_USING_LIB } from './config'
+import { AUTHOR, LIB_DESCRIPTION, LIB_NAME, PLUGINS_USING_LIB, SETTINGS_TRACK } from './config'
+import { useSettingsTrack } from './track'
 
 // ---------------------------------------------------------------------------------------------
 // USRBG / UserPFP lookups (the same databases Nitro-Profiles uses)
@@ -82,6 +83,7 @@ function FallbackImage({ uris, style }: { uris: string[]; style: object }) {
 }
 
 export default function Settings() {
+	useSettingsTrack(SETTINGS_TRACK)
 	const [dbBanner, setDbBanner] = useState<string>()
 	const [dbAvatar, setDbAvatar] = useState<string>()
 
