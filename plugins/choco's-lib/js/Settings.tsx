@@ -1,3 +1,5 @@
+import { Design } from '@valenced/discord/design'
+import { getJsonStorage, pluginStoragePathFor } from '@valenced/json-storage'
 import { useEffect, useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, Text, View } from 'react-native'
 import { FALLBACK_AVATAR, FALLBACK_BANNER } from './assets'
@@ -82,8 +84,21 @@ function FallbackImage({ uris, style }: { uris: string[]; style: object }) {
 	)
 }
 
+let storage: ReturnType<typeof getJsonStorage<{ muted?: boolean }>> | undefined
+
+/** Created lazily so the storage path is only resolved once the page is opened. */
+function getSettingsStorage() {
+	return (storage ??= getJsonStorage<{ muted?: boolean }>(
+		pluginStoragePathFor('com.otkusteyler.lib', 'settings.json'),
+		{ default: {} },
+	))
+}
+
 export default function Settings() {
-	useSettingsTrack(SETTINGS_TRACK)
+	const settings = getSettingsStorage().use()
+	const muted = !!settings?.muted
+	// Nothing plays until the choice has loaded, so a muted song never blips
+	useSettingsTrack(settings && !muted ? SETTINGS_TRACK : '')
 	const [dbBanner, setDbBanner] = useState<string>()
 	const [dbAvatar, setDbAvatar] = useState<string>()
 
@@ -154,6 +169,19 @@ export default function Settings() {
 					</View>
 				)}
 			</View>
+
+			{!!SETTINGS_TRACK && (
+				<View style={{ marginTop: 16 }}>
+					<Design.TableRowGroup title="Music">
+						<Design.TableSwitchRow
+							label="Page song"
+							subLabel="Play a song while this page is open."
+							value={!muted}
+							onValueChange={(value: boolean) => void getSettingsStorage().set({ muted: !value })}
+						/>
+					</Design.TableRowGroup>
+				</View>
+			)}
 
 			<Text style={{ color: colors.text, fontSize: 19, fontWeight: '700', marginTop: 24, marginBottom: 10 }}>
 				Plugins using this library:
