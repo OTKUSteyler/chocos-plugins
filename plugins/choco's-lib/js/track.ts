@@ -12,26 +12,36 @@ interface SoundManager {
 	stop(id: number): void
 }
 
-// Not the one LoginSound uses, so neither stops the other
-const SOUND_ID = 6971
 // Opening and closing the page quicker than this never touches the player
 const StartDelay = 500
 
-// The track is prepared once and reused. Preparing again for every visit, with
-// the last load still running, piles up native players under one id.
-let loaded: { url: string; duration: Promise<number> } | undefined
+interface Track {
+	id: number
+	duration: Promise<number>
+}
 
-function load(manager: SoundManager, url: string): Promise<number> {
-	if (loaded?.url === url) return loaded.duration
+// Preparing an ID a second time crashes the app, and native players outlive the
+// plugin. So the tracks are kept on `globalThis`, which survives an update or a
+// re-enable, and an ID is never reused.
+const cache = globalThis as { __chocoLibTracks?: Map<string, Track> }
+
+function load(manager: SoundManager, url: string): Track {
+	const tracks = (cache.__chocoLibTracks ??= new Map())
+	const known = tracks.get(url)
+	if (known) return known
+
+	// Random, so it cannot match one an earlier JS session left behind
+	const id = 100_000 + Math.floor(Math.random() * 900_000_000)
 	const duration = new Promise<number>((resolve, reject) => {
-		manager.prepare(url, 'music', SOUND_ID, (error, sound) => {
+		manager.prepare(url, 'music', id, (error, sound) => {
 			if (sound) return resolve(sound.duration)
-			loaded = undefined // Tried again on the next visit
+			tracks.delete(url) // Tried again on the next visit, under a new ID
 			reject(error)
 		})
 	})
-	loaded = { url, duration }
-	return duration
+	const track = { id, duration }
+	tracks.set(url, track)
+	return track
 }
 
 /** Plays `url` on repeat for as long as the component is on screen. */
@@ -41,28 +51,29 @@ export function useSettingsTrack(url: string) {
 		if (!url || !manager) return
 
 		let closed = false
-		let playing = false
+		let playing: number | undefined
 		let timer: ReturnType<typeof setTimeout> | undefined
 
 		const stop = () => {
 			// Only what was started is stopped
-			if (playing) manager.stop(SOUND_ID)
-			playing = false
+			if (playing !== undefined) manager.stop(playing)
+			playing = undefined
 		}
 
-		const play = (duration: number) => {
-			playing = true
-			manager.play(SOUND_ID)
+		const play = (id: number, duration: number) => {
+			playing = id
+			manager.play(id)
 			timer = setTimeout(() => {
 				stop()
-				play(duration)
+				play(id, duration)
 			}, duration)
 		}
 
 		timer = setTimeout(() => {
-			load(manager, url).then(
+			const track = load(manager, url)
+			track.duration.then(
 				duration => {
-					if (!closed) play(duration)
+					if (!closed) play(track.id, duration)
 				},
 				error => console.log("choco's lib: could not load the song", error),
 			)
