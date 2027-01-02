@@ -493,7 +493,7 @@
       ],
       "icon": "EyeIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -548,6 +548,22 @@
           "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.hide-media@1.0.3.zip",
           "sha256": "fcc0e13b8a2118251036c54ccf0560ab0d1a452a723845dbc73ee9fd9273b829",
           "size": 2611,
+          "dependencies": {
+            "com.otkusteyler.lib": {
+              "version": "*"
+            },
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://otkusteyler.github.io/chocos-plugins/pool/com.otkusteyler.hide-media@1.0.4.zip",
+          "sha256": "20efd3aedd7a9a0383952f151f1486ad3c633dc422fdecfd78c329cc93bca8ad",
+          "size": 2556,
           "dependencies": {
             "com.otkusteyler.lib": {
               "version": "*"
