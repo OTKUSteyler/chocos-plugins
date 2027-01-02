@@ -9,7 +9,6 @@ import { Design } from '@valenced/discord/design'
 import { Stores } from '@valenced/discord/flux'
 import { getModules, lookupModule } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
-import { after, before } from '@valenced/patcher'
 import * as React from 'react'
 import { showToast } from '../../../shared/toast'
 import { wrapMethod } from '../../../shared/wrapMethod'
@@ -157,11 +156,12 @@ export default plugin<{ jsonStorage: Storage }>({
 		cleanup(
 			// Waited for, as the module may not be loaded yet when the plugin starts
 			getModules(withProps<any>('openLazy', 'hideActionSheet'), sheets => {
-				try {
-					cleanup(
-						before(sheets, 'openLazy', (args: any[]) => {
-							const [sheet, key, props] = args
-							if (key !== SheetKey) return args
+				// Not the patcher: it throws on this `openLazy` ("getOwnPropertyDescriptor
+				// trap result is not configurable"). `wrapMethod` uses a plain function.
+				cleanup(
+					wrapMethod(sheets, 'openLazy', function (this: any, args, original) {
+						const [sheet, key, props] = args
+						if (key === SheetKey) {
 							message = props?.message
 							sheet.then((mod: any) => {
 								if (!active || patched.has(mod)) return
@@ -169,22 +169,19 @@ export default plugin<{ jsonStorage: Storage }>({
 								// A memo component keeps its render function on `type`
 								const plain = typeof mod.default === 'function'
 								cleanup(
-									after(
+									wrapMethod(
 										plain ? mod : mod.default,
 										plain ? 'default' : 'type',
-										addRow,
+										function (this: any, renderArgs, render) {
+											return addRow(render.apply(this, renderArgs))
+										},
 									),
 								)
 							})
-							return args
-						}),
-					)
-				} catch (error) {
-					// The patcher throws on some functions, before it changes anything.
-					// Skip that match rather than crash the app.
-					console.log('HideMedia: could not patch openLazy', error)
-					showToast(`HideMedia: ${String(error)}`, 'HideMediaPatch')
-				}
+						}
+						return original.apply(this, args)
+					}),
+				)
 			}),
 		)
 
